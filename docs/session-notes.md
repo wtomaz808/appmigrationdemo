@@ -646,7 +646,7 @@ docker exec sql-server-demo /opt/mssql-tools18/bin/sqlcmd `
 
 ## Contact & Resources
 
-**Project Repository**: (Add GitHub URL when created)  
+**Project Repository**: https://github.com/wtomaz808/appmigrationdemo  
 **Azure Government Portal**: https://portal.azure.us  
 **Copilot Documentation**: https://docs.github.com/copilot  
 **Container Registry**: (Add ACR URL after creation)

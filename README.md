@@ -4,6 +4,8 @@
 
 This is a **hands-on workshop** where you'll modernize a legacy on-premises .NET application and migrate it to **Azure Government Cloud**, using **GitHub Copilot** to accelerate every stage of the modernization journey.
 
+**Repository**: https://github.com/wtomaz808/appmigrationdemo
+
 ## 📋 Workshop Scenario
 
 **What You Start With:**
