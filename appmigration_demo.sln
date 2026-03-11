@@ -1,0 +1,42 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "legacy", "legacy", "{90AACAC6-F01F-4D80-4495-114698DDABE3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LegacyWebApp", "src\legacy\LegacyWebApp\LegacyWebApp.csproj", "{9FC93DF8-A109-BAA1-02CB-2954D865F744}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "modernized", "modernized", "{BE34F179-9FCE-D208-A447-D982276AFC0C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModernWebApp", "src\modernized\ModernWebApp\ModernWebApp.csproj", "{2E72150D-B3BD-D253-4A80-7AB288A6C26C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9FC93DF8-A109-BAA1-02CB-2954D865F744}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9FC93DF8-A109-BAA1-02CB-2954D865F744}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9FC93DF8-A109-BAA1-02CB-2954D865F744}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9FC93DF8-A109-BAA1-02CB-2954D865F744}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E72150D-B3BD-D253-4A80-7AB288A6C26C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E72150D-B3BD-D253-4A80-7AB288A6C26C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E72150D-B3BD-D253-4A80-7AB288A6C26C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E72150D-B3BD-D253-4A80-7AB288A6C26C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{90AACAC6-F01F-4D80-4495-114698DDABE3} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{9FC93DF8-A109-BAA1-02CB-2954D865F744} = {90AACAC6-F01F-4D80-4495-114698DDABE3}
+		{BE34F179-9FCE-D208-A447-D982276AFC0C} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{2E72150D-B3BD-D253-4A80-7AB288A6C26C} = {BE34F179-9FCE-D208-A447-D982276AFC0C}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {ABC11BF8-8643-4CEC-8570-B18EFBDFFF87}
+	EndGlobalSection
+EndGlobal

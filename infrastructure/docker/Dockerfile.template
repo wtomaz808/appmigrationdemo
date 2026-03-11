@@ -1,0 +1,49 @@
+# Dockerfile Template for Modernized .NET 8 Application
+# This file will be used during the containerization lab
+
+# ============================================================================
+# WORKSHOP TODO: Complete this Dockerfile with GitHub Copilot
+# ============================================================================
+
+# Stage 1: Build
+# TODO: Use official .NET 8 SDK image
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# TODO: Copy project file and restore dependencies
+COPY ["ModernWebApp.csproj", "./"]
+RUN dotnet restore "ModernWebApp.csproj"
+
+# TODO: Copy source code and build
+COPY . .
+RUN dotnet build "ModernWebApp.csproj" -c Release -o /app/build
+
+# Stage 2: Publish
+FROM build AS publish
+RUN dotnet publish "ModernWebApp.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+# Stage 3: Runtime
+# TODO: Use official .NET 8 ASP.NET runtime image (smaller than SDK)
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+WORKDIR /app
+
+# TODO: Copy published files from publish stage
+COPY --from=publish /app/publish .
+
+# TODO: Expose the port your app listens on
+EXPOSE 8080
+
+# TODO: Set environment variables
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_ENVIRONMENT=Production
+
+# TODO: Define the entry point
+ENTRYPOINT ["dotnet", "ModernWebApp.dll"]
+
+# ============================================================================
+# Docker Build Command:
+# docker build -t modern-employee-app:latest .
+#
+# Docker Run Command:
+# docker run -p 8080:8080 -e ConnectionStrings__EmployeeConnection="..." modern-employee-app:latest
+# ============================================================================

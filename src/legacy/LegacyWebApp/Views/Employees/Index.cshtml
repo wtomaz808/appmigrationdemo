@@ -1,0 +1,118 @@
+@model IEnumerable<LegacyWebApp.Models.Employee>
+
+@{
+    ViewBag.Title = "Employees";
+}
+
+<h2>
+    <i class="glyphicon glyphicon-user"></i> Employees
+    <small class="text-muted">Legacy Employee Management</small>
+</h2>
+
+<p>
+    <a href="@Url.Action("Create")" class="btn btn-success">
+        <i class="glyphicon glyphicon-plus"></i> Create New Employee
+    </a>
+</p>
+
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-success alert-dismissible" role="alert">
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+        @ViewBag.Message
+    </div>
+}
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">
+            <strong>Active Employees</strong>
+            <span class="badge">@Model.Count()</span>
+        </h3>
+    </div>
+    <div class="panel-body">
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+                <i class="glyphicon glyphicon-info-sign"></i>
+                No employees found. Click "Create New Employee" to add one.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Hire Date</th>
+                            <th>Salary</th>
+                            <th>Status</th>
+                            <th style="width: 180px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var employee in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@employee.FullName</strong>
+                                </td>
+                                <td>
+                                    <a href="mailto:@employee.Email">@employee.Email</a>
+                                </td>
+                                <td>
+                                    @if (employee.Department != null)
+                                    {
+                                        @employee.Department.DepartmentName
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </td>
+                                <td>@employee.HireDate.ToString("MMM dd, yyyy")</td>
+                                <td>@employee.Salary.ToString("C")</td>
+                                <td>
+                                    @if (employee.IsActive)
+                                    {
+                                        <span class="label label-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-default">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="@Url.Action("Details", new { id = employee.EmployeeId })" 
+                                           class="btn btn-info" title="View Details">
+                                            <i class="glyphicon glyphicon-eye-open"></i>
+                                        </a>
+                                        <a href="@Url.Action("Edit", new { id = employee.EmployeeId })" 
+                                           class="btn btn-warning" title="Edit">
+                                            <i class="glyphicon glyphicon-pencil"></i>
+                                        </a>
+                                        <a href="@Url.Action("Delete", new { id = employee.EmployeeId })" 
+                                           class="btn btn-danger" title="Delete">
+                                            <i class="glyphicon glyphicon-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="alert alert-warning">
+    <strong>⚠️ Legacy Pattern Alert:</strong> This view uses ViewBag for messaging and the controller 
+    uses synchronous database operations. During modernization, you'll replace these with better patterns.
+</div>

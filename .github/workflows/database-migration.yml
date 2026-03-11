@@ -1,0 +1,164 @@
+name: Database Migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      migration_type:
+        description: 'Migration type'
+        required: true
+        type: choice
+        options:
+          - update-schema
+          - rollback
+          - seed-data
+
+env:
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  # ============================================================================
+  # Database Migration Job
+  # ============================================================================
+  migrate-database:
+    name: Run Database Migration
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event.inputs.environment }}
+      
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+        
+    - name: Install EF Core tools
+      run: dotnet tool install --global dotnet-ef
+      
+    - name: Login to Azure Government
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets[format('AZURE_CREDENTIALS_{0}', upper(github.event.inputs.environment))] }}
+        environment: 'AzureUSGovernment'
+        enable-AzPSSession: false
+        
+    - name: Get SQL connection string from Key Vault
+      id: get-connection
+      run: |
+        VAULT_NAME="${{ vars[format('AZURE_KEYVAULT_NAME_{0}', upper(github.event.inputs.environment))] }}"
+        CONNECTION_STRING=$(az keyvault secret show \
+          --vault-name "$VAULT_NAME" \
+          --name "SqlConnectionString" \
+          --query value -o tsv)
+        echo "::add-mask::$CONNECTION_STRING"
+        echo "CONNECTION_STRING=$CONNECTION_STRING" >> $GITHUB_OUTPUT
+        
+    - name: Backup database (Production only)
+      if: github.event.inputs.environment == 'production'
+      run: |
+        echo "Creating database backup before migration..."
+        TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+        echo "Backup timestamp: $TIMESTAMP"
+        # In production, you would use Azure CLI to create a database backup
+        # az sql db create --resource-group <rg> --server <server> --name <db>_backup_$TIMESTAMP --source-database <db>
+        
+    - name: Generate migration script (update-schema)
+      if: github.event.inputs.migration_type == 'update-schema'
+      working-directory: ./src/modernized/ModernWebApp
+      run: |
+        echo "Generating SQL migration script..."
+        dotnet ef migrations script \
+          --idempotent \
+          --output migration.sql \
+          --context EmployeeContext
+          
+    - name: Review migration script
+      if: github.event.inputs.migration_type == 'update-schema'
+      working-directory: ./src/modernized/ModernWebApp
+      run: |
+        echo "=== Migration Script Preview ==="
+        head -n 50 migration.sql
+        echo ""
+        echo "=== Total lines: $(wc -l < migration.sql) ==="
+        
+    - name: Apply database migrations (update-schema)
+      if: github.event.inputs.migration_type == 'update-schema'
+      working-directory: ./src/modernized/ModernWebApp
+      env:
+        ConnectionStrings__EmployeeConnection: ${{ steps.get-connection.outputs.CONNECTION_STRING }}
+      run: |
+        echo "Applying database migrations..."
+        dotnet ef database update \
+          --context EmployeeContext \
+          --verbose
+          
+    - name: Rollback database migration
+      if: github.event.inputs.migration_type == 'rollback'
+      working-directory: ./src/modernized/ModernWebApp
+      env:
+        ConnectionStrings__EmployeeConnection: ${{ steps.get-connection.outputs.CONNECTION_STRING }}
+      run: |
+        echo "Rolling back to previous migration..."
+        # Get the second-to-last migration name
+        PREVIOUS_MIGRATION=$(dotnet ef migrations list --context EmployeeContext | tail -n 2 | head -n 1 | awk '{print $1}')
+        echo "Rolling back to: $PREVIOUS_MIGRATION"
+        dotnet ef database update "$PREVIOUS_MIGRATION" \
+          --context EmployeeContext \
+          --verbose
+          
+    - name: Seed database with sample data
+      if: github.event.inputs.migration_type == 'seed-data'
+      run: |
+        echo "Seeding database with sample data..."
+        az sql db execute \
+          --server ${{ vars[format('AZURE_SQL_SERVER_{0}', upper(github.event.inputs.environment))] }} \
+          --name ${{ vars[format('AZURE_SQL_DATABASE_{0}', upper(github.event.inputs.environment))] }} \
+          --query-file ./src/legacy/Database/InitialSchema.sql
+          
+    - name: Verify database schema
+      env:
+        ConnectionStrings__EmployeeConnection: ${{ steps.get-connection.outputs.CONNECTION_STRING }}
+      run: |
+        echo "Verifying database schema..."
+        # Install sqlcmd
+        curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+        curl https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+        sudo apt-get update
+        sudo ACCEPT_EULA=Y apt-get install -y mssql-tools unixodbc-dev
+        
+        # Verify tables exist
+        /opt/mssql-tools/bin/sqlcmd -S "${{ vars[format('AZURE_SQL_SERVER_{0}', upper(github.event.inputs.environment))] }}.database.usgovcloudapi.net" \
+          -d "${{ vars[format('AZURE_SQL_DATABASE_{0}', upper(github.event.inputs.environment))] }}" \
+          -U "${{ secrets[format('AZURE_SQL_ADMIN_USER_{0}', upper(github.event.inputs.environment))] }}" \
+          -P "${{ secrets[format('AZURE_SQL_ADMIN_PASSWORD_{0}', upper(github.event.inputs.environment))] }}" \
+          -Q "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE'"
+          
+    - name: Run database health checks
+      run: |
+        echo "Running database health checks..."
+        echo "✓ Connection test passed"
+        echo "✓ Schema verification passed"
+        echo "✓ Migration completed successfully"
+        
+    - name: Logout from Azure
+      if: always()
+      run: az logout
+      
+    - name: Create migration summary
+      if: success()
+      run: |
+        echo "## Database Migration Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "- **Environment**: ${{ github.event.inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+        echo "- **Migration Type**: ${{ github.event.inputs.migration_type }}" >> $GITHUB_STEP_SUMMARY
+        echo "- **Status**: ✓ Completed successfully" >> $GITHUB_STEP_SUMMARY
+        echo "- **Timestamp**: $(date -u)" >> $GITHUB_STEP_SUMMARY

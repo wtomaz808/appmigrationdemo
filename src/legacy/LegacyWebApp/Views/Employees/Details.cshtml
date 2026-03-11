@@ -1,0 +1,113 @@
+@model LegacyWebApp.Models.Employee
+
+@{
+    ViewBag.Title = "Employee Details";
+}
+
+<h2>
+    <i class="glyphicon glyphicon-user"></i> Employee Details
+</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">
+                    <strong>@Model.FullName</strong>
+                    @if (Model.IsActive)
+                    {
+                        <span class="label label-success pull-right">Active</span>
+                    }
+                    else
+                    {
+                        <span class="label label-default pull-right">Inactive</span>
+                    }
+                </h3>
+            </div>
+            <div class="panel-body">
+                <dl class="dl-horizontal">
+                    <dt>Employee ID:</dt>
+                    <dd>@Model.EmployeeId</dd>
+
+                    <dt>First Name:</dt>
+                    <dd>@Model.FirstName</dd>
+
+                    <dt>Last Name:</dt>
+                    <dd>@Model.LastName</dd>
+
+                    <dt>Email:</dt>
+                    <dd><a href="mailto:@Model.Email">@Model.Email</a></dd>
+
+                    <dt>Department:</dt>
+                    <dd>
+                        @if (Model.Department != null)
+                        {
+                            <strong>@Model.Department.DepartmentName</strong>
+                            if (!string.IsNullOrEmpty(Model.Department.Location))
+                            {
+                                <br />
+                                <small class="text-muted">
+                                    <i class="glyphicon glyphicon-map-marker"></i> @Model.Department.Location
+                                </small>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted">Not assigned</span>
+                        }
+                    </dd>
+
+                    <dt>Hire Date:</dt>
+                    <dd>@Model.HireDate.ToString("MMMM dd, yyyy")</dd>
+
+                    <dt>Salary:</dt>
+                    <dd>@Model.Salary.ToString("C")</dd>
+
+                    <dt>Created:</dt>
+                    <dd>@Model.CreatedDate.ToString("g")</dd>
+
+                    <dt>Last Modified:</dt>
+                    <dd>@Model.ModifiedDate.ToString("g")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="btn-toolbar" role="toolbar">
+            <div class="btn-group" role="group">
+                <a href="@Url.Action("Edit", new { id = Model.EmployeeId })" class="btn btn-warning">
+                    <i class="glyphicon glyphicon-pencil"></i> Edit
+                </a>
+                <a href="@Url.Action("Delete", new { id = Model.EmployeeId })" class="btn btn-danger">
+                    <i class="glyphicon glyphicon-trash"></i> Delete
+                </a>
+                <a href="@Url.Action("Index")" class="btn btn-default">
+                    <i class="glyphicon glyphicon-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h3 class="panel-title">Quick Actions</h3>
+            </div>
+            <div class="list-group">
+                <a href="mailto:@Model.Email" class="list-group-item">
+                    <i class="glyphicon glyphicon-envelope"></i> Send Email
+                </a>
+                <a href="@Url.Action("Index", new { departmentId = Model.DepartmentId })" class="list-group-item">
+                    <i class="glyphicon glyphicon-list"></i> View Department Colleagues
+                </a>
+            </div>
+        </div>
+
+        <div class="alert alert-warning">
+            <strong>⚠️ Legacy Code:</strong>
+            <p class="small">
+                This page uses <code>ViewBag</code> and synchronous data loading.
+                Check <code>EmployeesController.cs</code> Details action.
+            </p>
+        </div>
+    </div>
+</div>

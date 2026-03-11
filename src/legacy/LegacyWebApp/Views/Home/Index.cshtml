@@ -1,0 +1,65 @@
+@{
+    ViewBag.Title = "Home";
+}
+
+<div class="jumbotron">
+    <h1>Legacy Employee Management System</h1>
+    <p class="lead">
+        This is a <strong>legacy ASP.NET MVC 5 application</strong> running on .NET Framework 4.6.1,
+        designed to demonstrate outdated patterns that need modernization.
+    </p>
+    <p>
+        <a href="@Url.Action("Index", "Employees")" class="btn btn-primary btn-lg">
+            View Employees &raquo;
+        </a>
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <h2>⚠️ Legacy Patterns</h2>
+        <p>
+            This application intentionally demonstrates anti-patterns:
+        </p>
+        <ul>
+            <li>No dependency injection</li>
+            <li>Synchronous database operations</li>
+            <li>Direct DbContext instantiation</li>
+            <li>ViewBag overuse</li>
+            <li>Manual resource disposal</li>
+            <li>Configuration in Web.config</li>
+        </ul>
+    </div>
+    <div class="col-md-4">
+        <h2>🎯 Modernization Goals</h2>
+        <p>
+            During this workshop, you'll modernize this application to:
+        </p>
+        <ul>
+            <li>ASP.NET Core (.NET 8)</li>
+            <li>Async/await patterns</li>
+            <li>Dependency injection</li>
+            <li>Modern configuration (appsettings.json)</li>
+            <li>Structured logging</li>
+            <li>Cloud-ready architecture</li>
+        </ul>
+    </div>
+    <div class="col-md-4">
+        <h2>☁️ Azure Migration</h2>
+        <p>
+            After modernization, deploy to Azure Government:
+        </p>
+        <ul>
+            <li>Azure App Service</li>
+            <li>Azure SQL Database</li>
+            <li>Application Insights</li>
+            <li>Azure Key Vault</li>
+            <li>CI/CD with GitHub Actions</li>
+        </ul>
+    </div>
+</div>
+
+<div class="alert alert-warning" style="margin-top: 30px;">
+    <strong>Workshop Tip:</strong> Use GitHub Copilot to help identify legacy patterns and suggest modern alternatives.
+    Start by exploring the <code>Controllers/EmployeesController.cs</code> file.
+</div>
