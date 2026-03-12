@@ -6,18 +6,12 @@ namespace LegacyWebApp
     {
         public static void RegisterBundles(BundleCollection bundles)
         {
-            bundles.Add(new ScriptBundle("~/bundles/jquery").Include(
-                        "~/Scripts/jquery-{version}.js"));
+            // NOTE: Bundling disabled for legacy demo
+            // For a workshop demo, we don't need script/style bundling
+            // In a real modernization, you'd include jQuery, Bootstrap, etc.
 
-            bundles.Add(new ScriptBundle("~/bundles/jqueryval").Include(
-                        "~/Scripts/jquery.validate*"));
-
-            bundles.Add(new ScriptBundle("~/bundles/bootstrap").Include(
-                      "~/Scripts/bootstrap.js"));
-
-            bundles.Add(new StyleBundle("~/Content/css").Include(
-                      "~/Content/bootstrap.css",
-                      "~/Content/site.css"));
+            // Disable bundling optimizations for easier debugging
+            BundleTable.EnableOptimizations = false;
         }
     }
 }
